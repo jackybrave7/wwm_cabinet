@@ -6,6 +6,7 @@
   let titleEl = null;
   let messageEl = null;
   let okBtn = null;
+  let altBtn = null;
   let cancelBtn = null;
   let pendingResolve = null;
   let pendingMode = 'confirm';
@@ -26,17 +27,20 @@
       + '<div class="modal-actions">'
       + '<button type="button" class="btn btn-ghost" data-admin-dialog-cancel>Cancel</button>'
       + '<button type="button" class="btn btn-primary" data-admin-dialog-ok>OK</button>'
+      + '<button type="button" class="btn btn-danger" data-admin-dialog-alt hidden>Remove access</button>'
       + '</div></div>'
     );
     document.body.appendChild(root);
     titleEl = root.querySelector('#admin-dialog-title');
     messageEl = root.querySelector('#admin-dialog-message');
     okBtn = root.querySelector('[data-admin-dialog-ok]');
+    altBtn = root.querySelector('[data-admin-dialog-alt]');
     cancelBtn = root.querySelector('[data-admin-dialog-cancel]');
 
     root.querySelector('[data-admin-dialog-close]')?.addEventListener('click', () => close(false));
     cancelBtn?.addEventListener('click', () => close(false));
-    okBtn?.addEventListener('click', () => close(true));
+    okBtn?.addEventListener('click', () => close(pendingMode === 'choice' ? 'keep' : true));
+    altBtn?.addEventListener('click', () => close('remove'));
 
     document.addEventListener('keydown', (e) => {
       if (!root.classList.contains('is-open')) {
@@ -60,6 +64,8 @@
     if (resolve) {
       if (pendingMode === 'alert') {
         resolve();
+      } else if (pendingMode === 'choice') {
+        resolve(result === 'keep' || result === 'remove' ? result : false);
       } else {
         resolve(!!result);
       }
@@ -69,7 +75,7 @@
   function open(opts) {
     ensureDialog();
     const o = opts || {};
-    const mode = o.mode === 'alert' ? 'alert' : 'confirm';
+    const mode = o.mode === 'alert' ? 'alert' : (o.mode === 'choice' ? 'choice' : 'confirm');
     pendingMode = mode;
 
     if (titleEl) {
@@ -79,8 +85,12 @@
       messageEl.textContent = o.message || '';
     }
     if (okBtn) {
-      okBtn.textContent = o.confirmLabel || (mode === 'alert' ? 'OK' : 'Confirm');
-      okBtn.className = 'btn ' + (o.danger ? 'btn-danger' : 'btn-primary');
+      okBtn.textContent = o.confirmLabel || (mode === 'alert' ? 'OK' : (mode === 'choice' ? 'Keep access' : 'Confirm'));
+      okBtn.className = 'btn ' + (o.danger && mode !== 'choice' ? 'btn-danger' : 'btn-primary');
+    }
+    if (altBtn) {
+      altBtn.hidden = mode !== 'choice';
+      altBtn.textContent = o.removeLabel || 'Remove access';
     }
     if (cancelBtn) {
       cancelBtn.style.display = mode === 'alert' ? 'none' : '';
@@ -95,6 +105,10 @@
       pendingResolve = resolve;
     });
   }
+
+  window.wwmAdminChoice = function (opts) {
+    return open(Object.assign({ mode: 'choice' }, opts || {}));
+  };
 
   window.wwmAdminConfirm = function (opts) {
     return open(Object.assign({ mode: 'confirm' }, opts || {}));
@@ -112,8 +126,33 @@
     if (!(form instanceof HTMLFormElement)) {
       return;
     }
+    if (form.dataset.confirmBypass === '1') {
+      return;
+    }
+    if (form.hasAttribute('data-refund-choice')) {
+      e.preventDefault();
+      const course = form.getAttribute('data-course-label') || 'this course';
+      wwmAdminChoice({
+        title: 'Mark this payment as refunded?',
+        message: 'The amount drops out of dashboard revenue. Keep paid access to ' + course + ', or remove it?',
+        confirmLabel: 'Keep access',
+        removeLabel: 'Remove access',
+      }).then((choice) => {
+        if (choice !== 'keep' && choice !== 'remove') {
+          return;
+        }
+        const input = form.querySelector('input[name="revoke_access"]');
+        if (input) {
+          input.value = choice === 'remove' ? '1' : '0';
+        }
+        form.dataset.confirmBypass = '1';
+        form.requestSubmit();
+        delete form.dataset.confirmBypass;
+      });
+      return;
+    }
     const msg = form.getAttribute('data-confirm');
-    if (!msg || form.dataset.confirmBypass === '1') {
+    if (!msg) {
       return;
     }
     e.preventDefault();

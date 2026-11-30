@@ -380,7 +380,8 @@ final class AdminStudentController
                 '1' => 'Student created.',
                 'access' => 'Access updated.',
                 'revoked' => 'Access removed.',
-                'refund' => 'Payment marked as refunded. It is left out of dashboard revenue.',
+                'refund' => 'Payment marked as refunded. Paid access stays. The amount is left out of dashboard revenue.',
+                'refund_revoked' => 'Payment marked as refunded. Paid access to that course is removed. The amount is left out of dashboard revenue.',
                 'refund_cleared' => 'Refund mark removed. The payment counts in revenue again.',
                 'avo' => 'AVO tags and UTM synced.',
                 'avo_name' => 'Name updated from AVO.',
@@ -534,18 +535,35 @@ final class AdminStudentController
             return;
         }
 
+        $payment = Payment::findForUser($pdo, $paymentId, $id);
+        if ($payment === null) {
+            wwm_redirect('/admin/students/' . $id . '?error=refund');
+        }
+
         $refunded = (string)($_POST['undo'] ?? '') !== '1';
         if (!Payment::setRefunded($pdo, $paymentId, $id, $refunded)) {
             wwm_redirect('/admin/students/' . $id . '?error=refund');
         }
 
+        $courseSlug = preg_replace('/[^a-z0-9\-]/', '', (string)($payment['course_slug'] ?? '')) ?: '';
+        $revokeAccess = $refunded && (string)($_POST['revoke_access'] ?? '') === '1' && $courseSlug !== '';
+        if ($revokeAccess) {
+            Access::revoke($pdo, $id, $courseSlug, 'paid');
+        }
+
         wwm_log(sprintf(
-            'admin %s payment user_id=%d payment_id=%d',
+            'admin %s payment user_id=%d payment_id=%d course=%s revoke_access=%s',
             $refunded ? 'refunded' : 'restored',
             $id,
-            $paymentId
+            $paymentId,
+            $courseSlug,
+            $revokeAccess ? 'yes' : 'no'
         ));
-        wwm_redirect('/admin/students/' . $id . '?created=' . ($refunded ? 'refund' : 'refund_cleared'));
+        $created = 'refund_cleared';
+        if ($refunded) {
+            $created = $revokeAccess ? 'refund_revoked' : 'refund';
+        }
+        wwm_redirect('/admin/students/' . $id . '?created=' . $created);
     }
 
     public function destroy(int $id): void

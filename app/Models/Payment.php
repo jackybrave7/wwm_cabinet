@@ -269,6 +269,21 @@ final class Payment
     }
 
     /**
+     * @return array<string, mixed>|null
+     */
+    public static function findForUser(PDO $pdo, int $paymentId, int $userId): ?array
+    {
+        if ($paymentId <= 0 || $userId <= 0) {
+            return null;
+        }
+        $stmt = $pdo->prepare('SELECT * FROM payments WHERE id = ? AND user_id = ? LIMIT 1');
+        $stmt->execute([$paymentId, $userId]);
+        $row = $stmt->fetch();
+
+        return is_array($row) ? $row : null;
+    }
+
+    /**
      * @param array<string, mixed> $pay
      * @return array{primary: string, secondary: ?string, estimated: bool}
      */

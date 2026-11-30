@@ -20,8 +20,8 @@ declare(strict_types=1);
 return [
     'meta' => [
         'title' => 'Administrator guide',
-        'revision' => '2026-11-28',
-        'changelog' => 'Forgot password in a course email sends the reset letter, and a failed letter shows the mail error.',
+        'revision' => '2026-12-01',
+        'changelog' => 'Mark refund asks whether to keep or remove paid access to that course.',
     ],
     'sections' => [
         [
@@ -90,6 +90,7 @@ return [
                     'Grant access by hand only for exceptions, and check the course slug.',
                     'The email tab shows sends with open tracking when tracking is on. A letter that did not go out is marked Failed, with the mail server error.',
                     'View cabinet opens that student’s courses and progress. Marking a lesson done and saving the video position stay off.',
+                    'Mark refund drops the payment out of dashboard revenue and asks whether paid access to that course stays or is removed. Undo refund does not give access back.',
                 ]],
                 ['type' => 'link', 'href' => '/admin/students', 'label' => 'Student list'],
             ],

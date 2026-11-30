@@ -189,7 +189,7 @@ $emailMessages = is_array($email_messages ?? null) ? $email_messages : [];
   <?php if ($payments === []): ?>
     <p class="field-hint">Paid orders from the AVO payment webhook appear here (amount, order id, UTM at purchase).</p>
   <?php else: ?>
-    <p class="field-hint" style="margin-bottom:12px">Removing course access does not change revenue. Mark a payment as refunded to leave that amount out of the dashboard.</p>
+    <p class="field-hint" style="margin-bottom:12px">Mark a payment as refunded to leave that amount out of the dashboard. The dialog asks whether paid access to that course stays or is removed.</p>
     <div class="admin-table-wrap admin-table-wrap--profile">
       <table class="admin-table admin-table-compact admin-table--profile">
         <thead>
@@ -203,6 +203,16 @@ $emailMessages = is_array($email_messages ?? null) ? $email_messages : [];
           </tr>
         </thead>
         <tbody>
+          <?php
+            $courseTitles = [];
+            foreach (is_array($accessCourses ?? null) ? $accessCourses : [] as $accessRow) {
+                $accessCourse = is_array($accessRow['course'] ?? null) ? $accessRow['course'] : [];
+                $accessSlug = trim((string)($accessCourse['slug'] ?? ''));
+                if ($accessSlug !== '') {
+                    $courseTitles[$accessSlug] = trim((string)($accessCourse['title'] ?? '')) ?: $accessSlug;
+                }
+            }
+          ?>
           <?php foreach ($payments as $pay): ?>
             <?php
               $paidAt = (string)($pay['paid_at'] ?? $pay['ordered_at'] ?? $pay['created_at'] ?? '');
@@ -241,8 +251,13 @@ $emailMessages = is_array($email_messages ?? null) ? $email_messages : [];
                     <button type="submit" class="btn btn-ghost btn-sm">Undo refund</button>
                   </form>
                 <?php else: ?>
-                  <form method="post" action="/admin/students/<?= $id ?>/payments/<?= (int)($pay['id'] ?? 0) ?>/refund" class="inline-form" data-confirm="Mark this payment as refunded? It will drop out of dashboard revenue. Course access stays as it is.">
+                  <?php
+                    $paySlug = trim((string)($pay['course_slug'] ?? ''));
+                    $payCourseLabel = $courseTitles[$paySlug] ?? $paySlug;
+                  ?>
+                  <form method="post" action="/admin/students/<?= $id ?>/payments/<?= (int)($pay['id'] ?? 0) ?>/refund" class="inline-form"<?php if ($paySlug !== ''): ?> data-refund-choice data-course-label="<?= wwm_escape($payCourseLabel) ?>"<?php else: ?> data-confirm="Mark this payment as refunded? It will drop out of dashboard revenue."<?php endif; ?>>
                     <input type="hidden" name="csrf" value="<?= wwm_escape(wwm_csrf_token()) ?>">
+                    <input type="hidden" name="revoke_access" value="0">
                     <button type="submit" class="btn btn-ghost btn-sm">Mark refund</button>
                   </form>
                 <?php endif; ?>
