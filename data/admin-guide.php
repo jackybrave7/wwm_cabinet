@@ -20,8 +20,8 @@ declare(strict_types=1);
 return [
     'meta' => [
         'title' => 'Administrator guide',
-        'revision' => '2026-12-01',
-        'changelog' => 'Mark refund asks whether to keep or remove paid access to that course.',
+        'revision' => '2026-12-09',
+        'changelog' => 'Email links on a student card stay folded until opened.',
     ],
     'sections' => [
         [
@@ -88,7 +88,7 @@ return [
                 ['type' => 'ul', 'items' => [
                     'Demo and payment usually arrive from the AVO/Tilda webhook. Duplicate orders in AVO are an integration concern, not a cabinet one.',
                     'Grant access by hand only for exceptions, and check the course slug.',
-                    'The email tab shows sends with open tracking when tracking is on. A letter that did not go out is marked Failed, with the mail server error.',
+                    'The email tab shows sends with open tracking when tracking is on. A letter that did not go out is marked Failed, with the mail server error. A long link list stays folded until you open it.',
                     'View cabinet opens that student’s courses and progress. Marking a lesson done and saving the video position stay off.',
                     'Mark refund drops the payment out of dashboard revenue and asks whether paid access to that course stays or is removed. Undo refund does not give access back.',
                 ]],

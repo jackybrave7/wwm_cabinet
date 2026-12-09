@@ -333,6 +333,26 @@ $emailMessages = is_array($email_messages ?? null) ? $email_messages : [];
                 <?php if ($links === []): ?>
                   <span class="admin-cell-muted">—</span>
                 <?php else: ?>
+                  <?php
+                    $clickedLinks = 0;
+                    foreach ($links as $linkRow) {
+                        if (!empty($linkRow['clicked_at'])) {
+                            $clickedLinks++;
+                        }
+                    }
+                    $linkCount = count($links);
+                    $collapseLinks = $linkCount > 2;
+                  ?>
+                  <?php if ($collapseLinks): ?>
+                    <details class="email-link-details<?= $clickedLinks > 0 ? ' is-clicked' : '' ?>">
+                      <summary>
+                        <?php if ($clickedLinks > 0): ?>
+                          <?= (int)$clickedLinks ?> of <?= (int)$linkCount ?> clicked
+                        <?php else: ?>
+                          <?= (int)$linkCount ?> links
+                        <?php endif; ?>
+                      </summary>
+                  <?php endif; ?>
                   <div class="email-link-chips">
                     <?php foreach ($links as $link): ?>
                       <?php $clicked = !empty($link['clicked_at']); ?>
@@ -348,6 +368,9 @@ $emailMessages = is_array($email_messages ?? null) ? $email_messages : [];
                       </div>
                     <?php endforeach; ?>
                   </div>
+                  <?php if ($collapseLinks): ?>
+                    </details>
+                  <?php endif; ?>
                 <?php endif; ?>
               </td>
             </tr>

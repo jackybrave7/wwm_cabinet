@@ -1276,6 +1276,48 @@ body.admin-body {
   line-height: 1.45;
 }
 
+.email-link-details {
+  min-width: 9rem;
+}
+
+.email-link-details > summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.email-link-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.email-link-details > summary::marker {
+  content: '';
+}
+
+.email-link-details > summary::before {
+  content: '▸ ';
+  color: var(--mute);
+}
+
+.email-link-details[open] > summary::before {
+  content: '▾ ';
+}
+
+.email-link-details.is-clicked > summary {
+  color: #2e7d32;
+  font-weight: 600;
+}
+
+.email-link-details > summary:hover {
+  color: var(--ink);
+}
+
+.email-link-details[open] > .email-link-chips {
+  margin-top: 8px;
+}
+
 .email-link-chips {
   display: flex;
   flex-direction: column;
