@@ -246,7 +246,7 @@ final class CabinetMail
         $email = (string)$user['email'];
         $courseTitle = (string)($course['title'] ?? $courseSlug);
         $coverUrl = wwm_course_cover_url(isset($course['cover_image']) ? (string)$course['cover_image'] : null);
-        if (str_starts_with($template, 'bf2026_')) {
+        if (str_starts_with($template, 'bf2026_') || str_starts_with($template, 'xmas2026_')) {
             $coverUrl = '';
         }
         $coursePageUrl = trim((string)($course['buy_url'] ?? ''));

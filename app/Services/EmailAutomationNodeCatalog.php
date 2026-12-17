@@ -179,6 +179,10 @@ final class EmailAutomationNodeCatalog
                 'bf2026_reminder',
                 'bf2026_last_day',
                 'bf2026_hours_left',
+                'xmas2026_announce',
+                'xmas2026_reminder',
+                'xmas2026_two_days',
+                'xmas2026_last_day',
             ], true)) {
                 continue;
             }

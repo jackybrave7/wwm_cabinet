@@ -1,0 +1,64 @@
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/../app/bootstrap.php';
+
+use Wwm\Models\EmailAutomation;
+use Wwm\Services\AutomationDefinitionValidator;
+use Wwm\Services\EmailTemplateCatalog;
+
+$fail = 0;
+$ok = static function (bool $cond, string $msg) use (&$fail): void {
+    if ($cond) {
+        echo "OK  $msg\n";
+        return;
+    }
+    $fail++;
+    echo "FAIL $msg\n";
+};
+
+$path = WWM_ROOT . '/data/automations/christmas-2026.json';
+$def = json_decode((string)file_get_contents($path), true);
+$ok(is_array($def), 'definition json');
+$issues = is_array($def) ? AutomationDefinitionValidator::issues($def) : ['not array'];
+$ok($issues === [], 'definition valid: ' . implode('; ', $issues));
+$ok(($def['meta']['entry_mode'] ?? '') === 'manual', 'manual entry');
+
+$until = [];
+foreach ($def['nodes'] as $node) {
+    if (($node['type'] ?? '') === 'delay') {
+        $until[] = (string)($node['until'] ?? '');
+    }
+}
+$ok($until === [
+    '2026-12-18T10:00:00-05:00',
+    '2026-12-20T10:00:00-05:00',
+    '2026-12-22T10:00:00-05:00',
+    '2026-12-24T10:00:00-05:00',
+], 'four New York send times');
+
+$templates = ['xmas2026_announce', 'xmas2026_reminder', 'xmas2026_two_days', 'xmas2026_last_day'];
+foreach ($templates as $id) {
+    $meta = EmailTemplateCatalog::find($id);
+    $ok(is_array($meta), "template $id exists");
+    $draft = \Wwm\Services\EmailTemplateDrafts::draft($id);
+    $ok(str_contains($draft['text'], 'https://worldwatercolormasters.art/angus-mcewan'), "$id lists Angus");
+    $ok(str_contains($draft['text'], '$30 instead of $60'), "$id has Angus half price");
+    $ok(str_contains($draft['text'], 'December 24'), "$id names the last day");
+    $ok(str_contains($draft['html'], 'Christmas'), "$id has a Christmas banner");
+    $ok(!str_contains($draft['text'], '{{coupon_code}}') && !str_contains($draft['text'], 'WWM5'), "$id has no coupon code");
+    $ok(!str_contains(strtolower($draft['text'] . $draft['html']), 'new york'), "$id does not name New York");
+    $ok(!str_contains(strtolower($draft['text'] . $draft['subject']), 'black friday'), "$id is not a Black Friday letter");
+}
+
+$pdo = wwm_pdo();
+$row = EmailAutomation::findBySlug($pdo, 'christmas-2026');
+$ok(is_array($row), 'process is seeded');
+$ok(is_array($row) && (int)$row['is_active'] === 0, 'process is off');
+$ok(is_array($row) && (string)$row['entry_mode'] === 'manual', 'seeded entry is manual');
+
+if ($fail > 0) {
+    echo "$fail failed\n";
+    exit(1);
+}
+echo "All Christmas automation checks passed.\n";

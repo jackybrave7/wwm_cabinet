@@ -20,8 +20,8 @@ declare(strict_types=1);
 return [
     'meta' => [
         'title' => 'Administrator guide',
-        'revision' => '2026-12-09',
-        'changelog' => 'Email links on a student card stay folded until opened.',
+        'revision' => '2026-12-18',
+        'changelog' => 'Christmas 2026 email process is in the list and left off.',
     ],
     'sections' => [
         [
@@ -130,6 +130,7 @@ return [
                     'Process list: <strong>Copy</strong> — a full copy of the flow (new slug, off); <strong>Archive</strong> — archive and turn off (the Archive tab); <strong>Delete</strong> — only an inactive process with no active runs (the history in the database is deleted too).',
                     'A bulk enroll is on <strong>Students</strong>: “Enroll in a process”. One student can be added by email on the process page.',
                     'The <strong>Post-purchase cross-sell</strong> process (slug <code>post-purchase-cross-sell</code>): entry “After any payment”, then after 30 days offers for Elke → La Fe → Alvaro → Angus (already bought courses are skipped), promo code <code>WWM5</code> (−50%, 48 hours), a reminder 5 hours before it ends; letters include unsubscribe the same way broadcasts do. Turn Active on after you have checked the flow; the promo code must be set up in AVO/payment.',
+                    '<strong>Christmas 2026</strong> (<code>christmas-2026</code>) is off. Four letters at 10:00 New York on Dec 18, Dec 20, Dec 22 and Dec 24. Each letter lists every course at half price and links to that course page. No coupon. A purchase after joining leaves the process. Turn Active on only after the letters are checked, then add people by hand. Nobody is enrolled yet.',
                 ]],
                 ['type' => 'warning', 'text' => 'After a deploy that changes the database schema, run `php8.1 scripts/migrate.php` once on the server. An FTP deploy does not run the migration by itself.'],
                 ['type' => 'link', 'href' => '/admin/automations', 'label' => 'Automation list'],

@@ -347,6 +347,26 @@ final class EmailTemplateDrafts
                 'A few hours left',
                 'Black Friday ends tonight. Every course is still half price on its own page. There is no coupon code.'
             ),
+            'xmas2026_announce' => self::xmasLetter(
+                'Christmas: 50% off every course',
+                'A Christmas offer — 50% off',
+                'For Christmas, every course is half price through December 24. Open the one you want — the discount is already on that page. There is no coupon code.'
+            ),
+            'xmas2026_reminder' => self::xmasLetter(
+                'Still open: 50% off every course',
+                'Still half price',
+                'The Christmas offer is still open. Every course is half price on its own page, through December 24. There is no coupon code.'
+            ),
+            'xmas2026_two_days' => self::xmasLetter(
+                'Two days left: 50% off every course',
+                'Two days left',
+                'Two days left. The Christmas offer ends on December 24, and every course is still half price on its own page. There is no coupon code.'
+            ),
+            'xmas2026_last_day' => self::xmasLetter(
+                'Last day: 50% off every course',
+                'Last day — December 24',
+                'Today, December 24, is the last day. Every course is half price on its own page until the end of the day. There is no coupon code.'
+            ),
             'magic' => [
                 'subject' => 'Your sign-in link — World Watercolor Masters',
                 'text' => implode("\n", [
@@ -658,6 +678,81 @@ final class EmailTemplateDrafts
             ['label' => 'La Fe — Watercolor roses', 'price' => '$49.50 instead of $99', 'url' => 'https://worldwatercolormasters.art/lafe', 'thumb' => 'lafe.jpg', 'w' => 96, 'h' => 112],
             ['label' => 'Nono Garcia — Glowing watercolors', 'price' => '$49.50 instead of $99', 'url' => 'https://worldwatercolormasters.art/nono-garcia', 'thumb' => 'nono.jpg', 'w' => 96, 'h' => 118],
         ];
+    }
+
+    /**
+     * @return array{subject: string, text: string, html: string}
+     */
+    private static function xmasLetter(string $subject, string $heading, string $intro): array
+    {
+        $lines = ['Hi {{name}},', '', $intro, ''];
+        $items = '';
+        foreach (self::bfCourses() as $course) {
+            $lines[] = $course['label'] . ' — ' . $course['price'];
+            $lines[] = $course['url'];
+            $lines[] = '';
+            $items .= self::xmasCourseRow($course);
+        }
+        $lines[] = 'Questions? support@worldwatercolormasters.art';
+        $lines[] = '';
+        $lines[] = 'World Watercolor Masters';
+
+        $html = self::layoutDraft(
+            $heading,
+            implode('', [
+                self::paragraph('Hi {{name}},'),
+                self::paragraph(self::e($intro)),
+                '<div style="margin:0 0 20px;padding:18px 20px;background:#1a3c34;border:2px solid #e4c27a;">'
+                    . '<p style="margin:0 0 14px;font-size:13px;font-weight:800;letter-spacing:0.22em;text-transform:uppercase;color:#e4c27a;">&#10022; Christmas &#10022;</p>'
+                    . $items
+                    . '</div>',
+                self::supportBlock(),
+            ])
+        );
+        $html = str_replace(
+            [self::coverImageDraft(), self::subtitleDraft()],
+            [self::xmasBannerRow(), ''],
+            $html
+        );
+
+        return [
+            'subject' => $subject,
+            'text' => implode("\n", $lines),
+            'html' => $html,
+        ];
+    }
+
+    private static function xmasBannerRow(): string
+    {
+        return '<!-- cover:start --><tr><td style="padding:32px 40px;background:#1a3c34;text-align:center;">'
+            . '<p style="margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:0.28em;text-transform:uppercase;color:#e4c27a;">World Watercolor Masters</p>'
+            . '<p style="margin:0;font-size:34px;line-height:1.15;font-weight:700;color:#f6f1e7;">Christmas</p>'
+            . '<p style="margin:10px 0 0;font-size:16px;line-height:1.4;color:#e4c27a;">50% off every course &middot; through December 24</p>'
+            . '</td></tr><!-- cover:end -->';
+    }
+
+    /**
+     * @param array{label: string, price: string, url: string, thumb: string, w: int, h: int} $course
+     */
+    private static function xmasCourseRow(array $course): string
+    {
+        $url = self::e($course['url']);
+        $thumb = self::e(self::bfAsset($course['thumb']));
+        $w = $course['w'];
+        $h = $course['h'];
+
+        return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 14px;">'
+            . '<tr>'
+            . '<td width="' . ($w + 14) . '" valign="middle" style="width:' . ($w + 14) . 'px;padding:0 14px 0 0;">'
+            . '<a href="' . $url . '" style="text-decoration:none;">'
+            . '<img src="' . $thumb . '" width="' . $w . '" height="' . $h . '" alt="" '
+            . 'style="display:block;width:' . $w . 'px;height:auto;border:0;">'
+            . '</a></td>'
+            . '<td valign="middle" style="font-size:16px;line-height:1.45;">'
+            . '<a href="' . $url . '" style="color:#f0d48a;font-weight:700;text-decoration:underline;">'
+            . self::e($course['label']) . '</a><br>'
+            . '<span style="color:#f6f1e7;">' . self::e($course['price']) . '</span>'
+            . '</td></tr></table>';
     }
 
     private static function bfAsset(string $file): string

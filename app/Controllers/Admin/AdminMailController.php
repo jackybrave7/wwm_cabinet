@@ -124,7 +124,9 @@ final class AdminMailController
         $html = trim($bodyHtml) !== '' ? EmailTemplateRenderer::applyVarsHtml($bodyHtml, $vars) : '';
         if ($html !== '') {
             $html = EmailTemplateDrafts::finalizeHtml($html, $vars) ?? $html;
-            $cover = str_starts_with($id, 'bf2026_') ? '' : (string)($vars['cover_url'] ?? '');
+            $cover = str_starts_with($id, 'bf2026_') || str_starts_with($id, 'xmas2026_')
+                ? ''
+                : (string)($vars['cover_url'] ?? '');
             $html = wwm_email_ensure_cover_row(wwm_repair_email_html($html), $cover) ?? $html;
         }
 
