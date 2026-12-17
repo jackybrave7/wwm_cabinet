@@ -11,7 +11,7 @@ $filterOpen = ($listFilter->isActive() || (string)($audience ?? '') === 'filtere
   <summary class="admin-expander-summary">
     <span class="admin-expander-summary-text">
       <h2>Student filter</h2>
-      <span class="field-hint">Access, course, registration, activity, location, UTM — same as Students list</span>
+      <span class="field-hint">Access, course, registration, payments, activity, location, UTM — same as Students. Payment dates are UTC days.</span>
     </span>
     <span class="admin-expander-chevron" aria-hidden="true">▼</span>
   </summary>
@@ -54,6 +54,22 @@ $filterOpen = ($listFilter->isActive() || (string)($audience ?? '') === 'filtere
       <label class="field">
         <span>Registered to</span>
         <input type="date" name="bf_registered_to" value="<?= wwm_escape($listFilter->registeredTo) ?>" data-broadcast-audience-field>
+      </label>
+      <label class="field">
+        <span>Paid from</span>
+        <input type="date" name="bf_paid_from" value="<?= wwm_escape($listFilter->paidFrom) ?>" data-broadcast-audience-field>
+      </label>
+      <label class="field">
+        <span>Paid to</span>
+        <input type="date" name="bf_paid_to" value="<?= wwm_escape($listFilter->paidTo) ?>" data-broadcast-audience-field>
+      </label>
+      <label class="field">
+        <span>No payments from</span>
+        <input type="date" name="bf_not_paid_from" value="<?= wwm_escape($listFilter->notPaidFrom) ?>" data-broadcast-audience-field>
+      </label>
+      <label class="field">
+        <span>No payments to</span>
+        <input type="date" name="bf_not_paid_to" value="<?= wwm_escape($listFilter->notPaidTo) ?>" data-broadcast-audience-field>
       </label>
       <label class="field">
         <span>Lesson activity</span>

@@ -42,6 +42,10 @@ final class AdminStudentListFilter
         public readonly string $utmMedium = '',
         public readonly string $utmCampaign = '',
         public readonly string $hasUtm = '',
+        public readonly string $paidFrom = '',
+        public readonly string $paidTo = '',
+        public readonly string $notPaidFrom = '',
+        public readonly string $notPaidTo = '',
         public readonly string $sort = 'registered',
         public readonly string $dir = 'desc',
     ) {
@@ -65,6 +69,10 @@ final class AdminStudentListFilter
             utmMedium: trim((string)($data['utm_medium'] ?? '')),
             utmCampaign: trim((string)($data['utm_campaign'] ?? '')),
             hasUtm: (string)($data['has_utm'] ?? '') === '1' ? '1' : '',
+            paidFrom: self::normalizeDate((string)($data['paid_from'] ?? '')),
+            paidTo: self::normalizeDate((string)($data['paid_to'] ?? '')),
+            notPaidFrom: self::normalizeDate((string)($data['not_paid_from'] ?? '')),
+            notPaidTo: self::normalizeDate((string)($data['not_paid_to'] ?? '')),
         );
     }
 
@@ -98,6 +106,10 @@ final class AdminStudentListFilter
             utmMedium: $get('utm_medium'),
             utmCampaign: $get('utm_campaign'),
             hasUtm: $get('has_utm') === '1' ? '1' : '',
+            paidFrom: self::normalizeDate($get('paid_from')),
+            paidTo: self::normalizeDate($get('paid_to')),
+            notPaidFrom: self::normalizeDate($get('not_paid_from')),
+            notPaidTo: self::normalizeDate($get('not_paid_to')),
         );
     }
 
@@ -124,6 +136,10 @@ final class AdminStudentListFilter
             utmMedium: trim((string)($_GET['utm_medium'] ?? '')),
             utmCampaign: trim((string)($_GET['utm_campaign'] ?? '')),
             hasUtm: (string)($_GET['has_utm'] ?? '') === '1' ? '1' : '',
+            paidFrom: self::normalizeDate((string)($_GET['paid_from'] ?? '')),
+            paidTo: self::normalizeDate((string)($_GET['paid_to'] ?? '')),
+            notPaidFrom: self::normalizeDate((string)($_GET['not_paid_from'] ?? '')),
+            notPaidTo: self::normalizeDate((string)($_GET['not_paid_to'] ?? '')),
             sort: self::normalizeKey((string)($_GET['sort'] ?? 'registered'), self::SORT_COLUMNS) ?: 'registered',
             dir: self::normalizeKey((string)($_GET['dir'] ?? 'desc'), ['asc', 'desc']) ?: 'desc',
         );
@@ -161,7 +177,11 @@ final class AdminStudentListFilter
             || $this->utmSource !== ''
             || $this->utmMedium !== ''
             || $this->utmCampaign !== ''
-            || $this->hasUtm === '1';
+            || $this->hasUtm === '1'
+            || $this->paidFrom !== ''
+            || $this->paidTo !== ''
+            || $this->notPaidFrom !== ''
+            || $this->notPaidTo !== '';
     }
 
     /**
@@ -205,6 +225,18 @@ final class AdminStudentListFilter
         }
         if ($this->hasUtm === '1') {
             $params['has_utm'] = '1';
+        }
+        if ($this->paidFrom !== '') {
+            $params['paid_from'] = $this->paidFrom;
+        }
+        if ($this->paidTo !== '') {
+            $params['paid_to'] = $this->paidTo;
+        }
+        if ($this->notPaidFrom !== '') {
+            $params['not_paid_from'] = $this->notPaidFrom;
+        }
+        if ($this->notPaidTo !== '') {
+            $params['not_paid_to'] = $this->notPaidTo;
         }
         if ($this->sort !== 'registered') {
             $params['sort'] = $this->sort;
@@ -308,6 +340,23 @@ final class AdminStudentListFilter
             $params[] = '%' . $this->utmCampaign . '%';
         }
 
+        // Payment days are UTC and inclusive. Refunded rows still count as a past purchase.
+        foreach (
+            [
+                [true, $this->paidFrom, $this->paidTo],
+                [false, $this->notPaidFrom, $this->notPaidTo],
+            ] as [$mustExist, $from, $to]
+        ) {
+            $period = self::paymentPeriodClause($mustExist, $from, $to);
+            if ($period === null) {
+                continue;
+            }
+            $parts[] = $period['sql'];
+            foreach ($period['params'] as $param) {
+                $params[] = $param;
+            }
+        }
+
         $where = $parts === [] ? '1=1' : implode(' AND ', $parts);
 
         return ['where' => $where, 'params' => $params];
@@ -351,6 +400,33 @@ final class AdminStudentListFilter
     private static function sqlLastActivity(): string
     {
         return '(SELECT MAX(lo.last_opened_at) FROM lesson_opens lo WHERE lo.user_id = u.id)';
+    }
+
+    /**
+     * @return array{sql: string, params: list<string>}|null
+     */
+    private static function paymentPeriodClause(bool $mustExist, string $from, string $to): ?array
+    {
+        if ($from === '' && $to === '') {
+            return null;
+        }
+
+        $event = \Wwm\Models\Payment::sqlEventAt('p');
+        $bounds = [];
+        $params = [];
+        if ($from !== '') {
+            $bounds[] = $event . ' >= datetime(?)';
+            $params[] = $from . 'T00:00:00+00:00';
+        }
+        if ($to !== '') {
+            $bounds[] = $event . ' <= datetime(?)';
+            $params[] = $to . 'T23:59:59+00:00';
+        }
+
+        $sql = ($mustExist ? 'EXISTS' : 'NOT EXISTS')
+            . ' (SELECT 1 FROM payments p WHERE p.user_id = u.id AND ' . implode(' AND ', $bounds) . ')';
+
+        return ['sql' => $sql, 'params' => $params];
     }
 
     private static function sqlActivePaidExists(): string

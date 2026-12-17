@@ -21,7 +21,7 @@ return [
     'meta' => [
         'title' => 'Administrator guide',
         'revision' => '2026-12-18',
-        'changelog' => 'Christmas 2026 email process is in the list and left off.',
+        'changelog' => 'Sales lists every payment, and student filters can include or exclude a payment period.',
     ],
     'sections' => [
         [
@@ -44,6 +44,7 @@ return [
                     'Dashboard — demos, payments, and Yandex Metrica (any admin access).',
                     'Courses — course structure, lessons, demo lessons, order, and content.',
                     'Students — accounts, access, manual demo or payment grants, correspondence.',
+                    'Sales — every recorded payment, including older paid access that had no payment row. Same access as Students.',
                     'Emails and Automations — super-admin only: email templates and sequences after a demo.',
                     'Broadcasts — one-off mailings (super-admin, or the Broadcasts permission).',
                     'Analytics — Yandex Metrica counter settings (super-admin).',
@@ -91,8 +92,10 @@ return [
                     'The email tab shows sends with open tracking when tracking is on. A letter that did not go out is marked Failed, with the mail server error. A long link list stays folded until you open it.',
                     'View cabinet opens that student’s courses and progress. Marking a lesson done and saving the video position stay off.',
                     'Mark refund drops the payment out of dashboard revenue and asks whether paid access to that course stays or is removed. Undo refund does not give access back.',
+                    'Paid from / Paid to keeps students who have a payment on those UTC days. No payments from / No payments to drops anyone with a payment in that range. The two pairs combine, including on broadcast audiences and Enroll in a process. A refunded payment still counts as a purchase.',
                 ]],
                 ['type' => 'link', 'href' => '/admin/students', 'label' => 'Student list'],
+                ['type' => 'link', 'href' => '/admin/sales', 'label' => 'Sales'],
             ],
         ],
         [

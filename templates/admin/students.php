@@ -84,7 +84,7 @@ $sortIndicator = static function (string $column) use ($listFilter): string {
   <summary class="admin-expander-summary">
     <span class="admin-expander-summary-text">
       <h2>Filter students</h2>
-      <span class="field-hint">Access, course, registration, activity, location, UTM</span>
+      <span class="field-hint">Access, course, registration, payments, activity, location, UTM. Payment dates are UTC days.</span>
     </span>
     <span class="admin-expander-chevron" aria-hidden="true">▼</span>
   </summary>
@@ -128,6 +128,22 @@ $sortIndicator = static function (string $column) use ($listFilter): string {
         <label class="field">
           <span>Registered to</span>
           <input type="date" name="registered_to" value="<?= wwm_escape($listFilter->registeredTo) ?>">
+        </label>
+        <label class="field">
+          <span>Paid from</span>
+          <input type="date" name="paid_from" value="<?= wwm_escape($listFilter->paidFrom) ?>">
+        </label>
+        <label class="field">
+          <span>Paid to</span>
+          <input type="date" name="paid_to" value="<?= wwm_escape($listFilter->paidTo) ?>">
+        </label>
+        <label class="field">
+          <span>No payments from</span>
+          <input type="date" name="not_paid_from" value="<?= wwm_escape($listFilter->notPaidFrom) ?>">
+        </label>
+        <label class="field">
+          <span>No payments to</span>
+          <input type="date" name="not_paid_to" value="<?= wwm_escape($listFilter->notPaidTo) ?>">
         </label>
         <label class="field">
           <span>Lesson activity</span>

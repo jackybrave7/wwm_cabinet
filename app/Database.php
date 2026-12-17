@@ -7,7 +7,7 @@ use PDO;
 
 final class Database
 {
-    public const SCHEMA_VERSION = 35;
+    public const SCHEMA_VERSION = 36;
 
     public static function connect(string $path): PDO
     {
@@ -410,6 +410,57 @@ SQL);
         if ($collapsed > 0) {
             wwm_log('collapsed duplicate payment rows: ' . $collapsed);
         }
+
+        $backfilled = self::backfillPaymentsFromPaidAccess($pdo);
+        if ($backfilled > 0) {
+            wwm_log('backfilled payments from paid access: ' . $backfilled);
+        }
+    }
+
+    /**
+     * One row in payments for each legacy paid grant that never recorded a sale.
+     * Skips manual admin grants and any course the student already has a payment for.
+     * Amount stays empty. Currency is blank because that column cannot be null.
+     * Safe to run again: existing (user_id, course_slug) pairs are left alone.
+     */
+    public static function backfillPaymentsFromPaidAccess(PDO $pdo): int
+    {
+        $sql = <<<'SQL'
+INSERT OR IGNORE INTO payments (
+  user_id, avo_account_id, course_slug, amount, currency, source,
+  ordered_at, paid_at, created_at, updated_at
+)
+SELECT
+  a.user_id,
+  CASE
+    WHEN TRIM(COALESCE(a.source_ref, '')) != ''
+     AND NOT EXISTS (
+       SELECT 1 FROM payments existing
+       WHERE existing.avo_account_id = TRIM(a.source_ref)
+         AND existing.course_slug = a.course_slug
+     )
+    THEN TRIM(a.source_ref)
+    ELSE 'access:' || a.id
+  END,
+  a.course_slug,
+  NULL,
+  '',
+  'access-backfill',
+  COALESCE(NULLIF(a.avo_ordered_at, ''), NULLIF(a.avo_paid_at, ''), a.granted_at),
+  COALESCE(NULLIF(a.avo_paid_at, ''), NULLIF(a.avo_ordered_at, ''), a.granted_at),
+  COALESCE(NULLIF(a.avo_paid_at, ''), NULLIF(a.avo_ordered_at, ''), a.granted_at),
+  COALESCE(NULLIF(a.avo_paid_at, ''), NULLIF(a.avo_ordered_at, ''), a.granted_at)
+FROM access a
+WHERE a.access_type = 'paid'
+  AND COALESCE(a.source, '') != 'admin'
+  AND NOT EXISTS (
+    SELECT 1 FROM payments p
+    WHERE p.user_id = a.user_id AND p.course_slug = a.course_slug
+  )
+SQL;
+        $inserted = $pdo->exec($sql);
+
+        return $inserted === false ? 0 : $inserted;
     }
 
     /**

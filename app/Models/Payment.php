@@ -356,6 +356,17 @@ final class Payment
     }
 
     /**
+     * UTC instant of a payment, matching eventTimestamp(): paid_at, then ordered_at, then created_at.
+     * datetime() folds offsets into one comparable UTC clock time.
+     */
+    public static function sqlEventAt(string $alias = 'p'): string
+    {
+        $alias = preg_replace('/[^a-z_]/', '', $alias) ?: 'p';
+
+        return "datetime(COALESCE(NULLIF({$alias}.paid_at, ''), NULLIF({$alias}.ordered_at, ''), {$alias}.created_at))";
+    }
+
+    /**
      * Instant of the payment for dashboard windows. Offsets are real time, not string order.
      *
      * @param array<string, mixed> $row

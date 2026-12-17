@@ -13,6 +13,7 @@ use Wwm\Controllers\Admin\AdminMailController;
 use Wwm\Controllers\Admin\AdminAutomationController;
 use Wwm\Controllers\BroadcastUnsubscribeController;
 use Wwm\Controllers\Admin\AdminSettingsController;
+use Wwm\Controllers\Admin\AdminSalesController;
 use Wwm\Controllers\Admin\AdminStudentController;
 use Wwm\Controllers\Admin\AdminTeamController;
 use Wwm\Controllers\Admin\AdminGuideController;
@@ -206,6 +207,10 @@ final class Router
         }
         if ($method === 'POST' && preg_match('#^/admin/courses/([a-z0-9\-]+)/lessons/(\d+)$#', $path, $m)) {
             (new AdminLessonController())->update($m[1], (int)$m[2]);
+            return;
+        }
+        if ($method === 'GET' && $path === '/admin/sales') {
+            (new AdminSalesController())->index();
             return;
         }
         if ($method === 'GET' && $path === '/admin/students/search') {

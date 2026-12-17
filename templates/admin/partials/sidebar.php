@@ -36,6 +36,7 @@ $canAdmins = is_array($navUser) && AdminAccess::canManageAdmins($navUser);
         <?php endif; ?>
         <?php if ($canStudents): ?>
           <a href="/admin/students" class="<?= ($adminNav ?? '') === 'students' ? 'is-active' : '' ?>">Students</a>
+          <a href="/admin/sales" class="<?= ($adminNav ?? '') === 'sales' ? 'is-active' : '' ?>">Sales</a>
         <?php endif; ?>
         <?php if ($canAdmins): ?>
           <a href="/admin/admins" class="<?= ($adminNav ?? '') === 'admins' ? 'is-active' : '' ?>">Administrators</a>
