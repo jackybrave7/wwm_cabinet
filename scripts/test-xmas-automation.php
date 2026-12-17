@@ -46,6 +46,8 @@ foreach ($templates as $id) {
     $ok(str_contains($draft['text'], '$30 instead of $60'), "$id has Angus half price");
     $ok(str_contains($draft['text'], 'December 24'), "$id names the last day");
     $ok(str_contains($draft['html'], 'Christmas'), "$id has a Christmas banner");
+    $ok(str_contains($draft['html'], '/assets/email/xmas2026/'), "$id uses the Christmas paintings");
+    $ok(substr_count($draft['html'], 'width="120" height="120"') === 6, "$id has six equal squares");
     $ok(!str_contains($draft['text'], '{{coupon_code}}') && !str_contains($draft['text'], 'WWM5'), "$id has no coupon code");
     $ok(!str_contains(strtolower($draft['text'] . $draft['html']), 'new york'), "$id does not name New York");
     $ok(!str_contains(strtolower($draft['text'] . $draft['subject']), 'black friday'), "$id is not a Black Friday letter");

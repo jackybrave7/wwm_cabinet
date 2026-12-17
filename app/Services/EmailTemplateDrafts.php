@@ -737,16 +737,16 @@ final class EmailTemplateDrafts
     private static function xmasCourseRow(array $course): string
     {
         $url = self::e($course['url']);
-        $thumb = self::e(self::bfAsset($course['thumb']));
-        $w = $course['w'];
-        $h = $course['h'];
+        $thumb = self::e(self::xmasAsset($course['thumb']));
+        $w = 120;
+        $h = 120;
 
         return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 14px;">'
             . '<tr>'
             . '<td width="' . ($w + 14) . '" valign="middle" style="width:' . ($w + 14) . 'px;padding:0 14px 0 0;">'
             . '<a href="' . $url . '" style="text-decoration:none;">'
             . '<img src="' . $thumb . '" width="' . $w . '" height="' . $h . '" alt="" '
-            . 'style="display:block;width:' . $w . 'px;height:auto;border:0;">'
+            . 'style="display:block;width:' . $w . 'px;height:' . $h . 'px;border:0;">'
             . '</a></td>'
             . '<td valign="middle" style="font-size:16px;line-height:1.45;">'
             . '<a href="' . $url . '" style="color:#f0d48a;font-weight:700;text-decoration:underline;">'
@@ -758,6 +758,11 @@ final class EmailTemplateDrafts
     private static function bfAsset(string $file): string
     {
         return rtrim(wwm_base_url(), '/') . '/assets/email/bf2026/' . $file;
+    }
+
+    private static function xmasAsset(string $file): string
+    {
+        return rtrim(wwm_base_url(), '/') . '/assets/email/xmas2026/' . $file;
     }
 
     private static function bfBannerRow(): string
