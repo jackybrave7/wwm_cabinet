@@ -693,6 +693,10 @@ final class EmailTemplateDrafts
             $lines[] = '';
             $items .= self::xmasCourseRow($course);
         }
+        $saleUrl = 'https://worldwatercolormasters.art';
+        $lines[] = 'Go to the sale';
+        $lines[] = $saleUrl;
+        $lines[] = '';
         $lines[] = 'Questions? support@worldwatercolormasters.art';
         $lines[] = '';
         $lines[] = 'World Watercolor Masters';
@@ -706,6 +710,7 @@ final class EmailTemplateDrafts
                     . '<p style="margin:0 0 14px;font-size:13px;font-weight:800;letter-spacing:0.22em;text-transform:uppercase;color:#e4c27a;">&#10022; Christmas &#10022;</p>'
                     . $items
                     . '</div>',
+                self::xmasSaleButton($saleUrl),
                 self::supportBlock(),
             ])
         );
@@ -763,6 +768,20 @@ final class EmailTemplateDrafts
     private static function xmasAsset(string $file): string
     {
         return rtrim(wwm_base_url(), '/') . '/assets/email/xmas2026/' . $file;
+    }
+
+    /** Wide closing button. The sale lives on the public homepage. */
+    private static function xmasSaleButton(string $url): string
+    {
+        $href = self::e($url);
+
+        return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;">'
+            . '<tr><td align="center" bgcolor="#e4c27a" style="background:#e4c27a;border-radius:8px;">'
+            . '<a href="' . $href . '" target="_blank" '
+            . 'style="display:block;padding:20px 24px;font-size:22px;line-height:1.2;font-weight:700;'
+            . 'color:#1a3c34;text-decoration:none;font-family:Arial,Helvetica,sans-serif;">'
+            . 'Go to the sale</a>'
+            . '</td></tr></table>';
     }
 
     private static function bfBannerRow(): string
