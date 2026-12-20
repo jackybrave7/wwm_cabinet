@@ -724,13 +724,13 @@ final class EmailTemplateDrafts
 
     /**
      * Christmas letters use their own shell. Sent mail drops a cover row when
-     * cover_url is empty, so the tree, ornaments, and reindeer stay outside that marker.
+     * cover_url is empty, so the ornaments and trees stay outside that marker.
      */
     private static function xmasLayout(string $titleHtml, string $bodyHtml): string
     {
         $plainTitle = strip_tags(str_replace('<br>', ' ', $titleHtml));
-        $banner = self::e(self::xmasAsset('banner.jpg'));
-        $garland = self::e(self::xmasAsset('garland.jpg'));
+        $ornaments = self::e(self::xmasAsset('ornaments.jpg'));
+        $trees = self::e(self::xmasAsset('trees.jpg'));
         $headStyles = str_replace('background:#faf6f0;', 'background:#12352c;', wwm_email_head_styles());
 
         return '<!DOCTYPE html>'
@@ -745,11 +745,8 @@ final class EmailTemplateDrafts
             . '<tr><td align="center" style="padding:32px 16px;">'
             . '<table role="presentation" class="wrapper" width="600" cellpadding="0" cellspacing="0" border="0" '
             . 'style="width:600px;max-width:600px;background:#fff8ee;border-radius:12px;overflow:hidden;">'
-            . '<tr><td style="padding:0;background:#12352c;line-height:0;">'
-            . '<img src="' . $banner . '" width="600" height="338" alt="Christmas tree, ornaments, and a reindeer" '
-            . 'style="display:block;width:100%;max-width:600px;height:auto;border:0;"></td></tr>'
-            . '<tr><td style="padding:0;background:#12352c;line-height:0;">'
-            . '<img src="' . $garland . '" width="600" height="103" alt="" '
+            . '<tr><td style="padding:0;background:#0f2c24;line-height:0;">'
+            . '<img src="' . $ornaments . '" width="600" height="110" alt="Hanging Christmas ornaments" '
             . 'style="display:block;width:100%;max-width:600px;height:auto;border:0;"></td></tr>'
             . '<tr><td class="pad" align="center" style="padding:20px 40px 4px;background:#fff8ee;width:100%;">'
             . wwm_email_logo_block_html()
@@ -760,7 +757,10 @@ final class EmailTemplateDrafts
             . '<p style="margin:10px 0 0;font-size:15px;line-height:1.4;color:#8a6230;text-align:center;">50% off every course &middot; through December 24</p>'
             . '</td></tr>'
             . '<tr><td class="pad" style="padding:0 40px 24px;background:#fff8ee;">' . $bodyHtml . '</td></tr>'
-            . '<tr><td class="pad" style="padding:24px 40px 32px;background:#0e241e;border-radius:0 0 12px 12px;">'
+            . '<tr><td style="padding:0;background:#0e241e;line-height:0;">'
+            . '<img src="' . $trees . '" width="600" height="78" alt="" '
+            . 'style="display:block;width:100%;max-width:600px;height:auto;border:0;"></td></tr>'
+            . '<tr><td class="pad" style="padding:16px 40px 28px;background:#0e241e;border-radius:0 0 12px 12px;">'
             . '<p style="margin:0 0 8px;font-size:15px;line-height:1.5;color:#f6f1e7;font-style:italic;">Happy painting!</p>'
             . '<p style="margin:0 0 4px;font-size:15px;line-height:1.5;color:#f6f1e7;">World Watercolor Masters</p>'
             . '<p style="margin:0;font-size:14px;line-height:1.5;color:#e4c27a;">'
