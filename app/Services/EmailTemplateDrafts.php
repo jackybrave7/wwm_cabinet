@@ -701,7 +701,7 @@ final class EmailTemplateDrafts
         $lines[] = '';
         $lines[] = 'World Watercolor Masters';
 
-        $html = self::layoutDraft(
+        $html = self::xmasLayout(
             $heading,
             implode('', [
                 self::paragraph('Hi {{name}},'),
@@ -714,11 +714,6 @@ final class EmailTemplateDrafts
                 self::supportBlock(),
             ])
         );
-        $html = str_replace(
-            [self::coverImageDraft(), self::subtitleDraft()],
-            [self::xmasBannerRow(), ''],
-            $html
-        );
 
         return [
             'subject' => $subject,
@@ -727,13 +722,54 @@ final class EmailTemplateDrafts
         ];
     }
 
-    private static function xmasBannerRow(): string
+    /**
+     * Christmas letters use their own shell. Sent mail drops a cover row when
+     * cover_url is empty, so the tree, ornaments, and reindeer stay outside that marker.
+     */
+    private static function xmasLayout(string $titleHtml, string $bodyHtml): string
     {
-        return '<!-- cover:start --><tr><td style="padding:32px 40px;background:#1a3c34;text-align:center;">'
-            . '<p style="margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:0.28em;text-transform:uppercase;color:#e4c27a;">World Watercolor Masters</p>'
-            . '<p style="margin:0;font-size:34px;line-height:1.15;font-weight:700;color:#f6f1e7;">Christmas</p>'
-            . '<p style="margin:10px 0 0;font-size:16px;line-height:1.4;color:#e4c27a;">50% off every course &middot; through December 24</p>'
-            . '</td></tr><!-- cover:end -->';
+        $plainTitle = strip_tags(str_replace('<br>', ' ', $titleHtml));
+        $banner = self::e(self::xmasAsset('banner.jpg'));
+        $garland = self::e(self::xmasAsset('garland.jpg'));
+        $headStyles = str_replace('background:#faf6f0;', 'background:#12352c;', wwm_email_head_styles());
+
+        return '<!DOCTYPE html>'
+            . '<html lang="en"><head><meta charset="UTF-8">'
+            . '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+            . '<title>' . $plainTitle . '</title>'
+            . wwm_email_font_link_tag()
+            . $headStyles
+            . '</head>'
+            . '<body style="margin:0;padding:0;background:#12352c;font-family:Arial,Helvetica,sans-serif;color:#0a0a0a;">'
+            . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#12352c;">'
+            . '<tr><td align="center" style="padding:32px 16px;">'
+            . '<table role="presentation" class="wrapper" width="600" cellpadding="0" cellspacing="0" border="0" '
+            . 'style="width:600px;max-width:600px;background:#fff8ee;border-radius:12px;overflow:hidden;">'
+            . '<tr><td style="padding:0;background:#12352c;line-height:0;">'
+            . '<img src="' . $banner . '" width="600" height="338" alt="Christmas tree, ornaments, and a reindeer" '
+            . 'style="display:block;width:100%;max-width:600px;height:auto;border:0;"></td></tr>'
+            . '<tr><td style="padding:0;background:#12352c;line-height:0;">'
+            . '<img src="' . $garland . '" width="600" height="103" alt="" '
+            . 'style="display:block;width:100%;max-width:600px;height:auto;border:0;"></td></tr>'
+            . '<tr><td class="pad" align="center" style="padding:20px 40px 4px;background:#fff8ee;width:100%;">'
+            . wwm_email_logo_block_html()
+            . '</td></tr>'
+            . '<tr><td class="pad" style="padding:8px 40px 16px;background:#fff8ee;">'
+            . '<h1 class="email-title" style="' . wwm_email_title_inline_style() . '">'
+            . $titleHtml . '</h1>'
+            . '<p style="margin:10px 0 0;font-size:15px;line-height:1.4;color:#8a6230;text-align:center;">50% off every course &middot; through December 24</p>'
+            . '</td></tr>'
+            . '<tr><td class="pad" style="padding:0 40px 24px;background:#fff8ee;">' . $bodyHtml . '</td></tr>'
+            . '<tr><td class="pad" style="padding:24px 40px 32px;background:#0e241e;border-radius:0 0 12px 12px;">'
+            . '<p style="margin:0 0 8px;font-size:15px;line-height:1.5;color:#f6f1e7;font-style:italic;">Happy painting!</p>'
+            . '<p style="margin:0 0 4px;font-size:15px;line-height:1.5;color:#f6f1e7;">World Watercolor Masters</p>'
+            . '<p style="margin:0;font-size:14px;line-height:1.5;color:#e4c27a;">'
+            . '<a href="https://worldwatercolormasters.art" style="color:#e4c27a;text-decoration:underline;">'
+            . 'worldwatercolormasters.art</a>'
+            . ' · <a href="mailto:support@worldwatercolormasters.art" style="color:#e4c27a;text-decoration:underline;">'
+            . 'support@worldwatercolormasters.art</a></p>'
+            . '</td></tr>'
+            . '</table></td></tr></table></body></html>';
     }
 
     /**

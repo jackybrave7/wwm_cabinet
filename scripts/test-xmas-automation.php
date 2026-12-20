@@ -46,6 +46,10 @@ foreach ($templates as $id) {
     $ok(str_contains($draft['text'], '$30 instead of $60'), "$id has Angus half price");
     $ok(str_contains($draft['text'], 'December 24'), "$id names the last day");
     $ok(str_contains($draft['html'], 'Christmas'), "$id has a Christmas banner");
+    $ok(str_contains($draft['html'], '/assets/email/xmas2026/banner.jpg'), "$id shows the tree, ornaments, and reindeer");
+    $ok(str_contains($draft['html'], '/assets/email/xmas2026/garland.jpg'), "$id shows the ornament garland");
+    $ok(str_contains($draft['html'], 'background:#12352c'), "$id uses the pine Christmas background");
+    $ok(!str_contains($draft['html'], '<!-- cover:start -->'), "$id decorations are not stored as a cover row");
     $ok(str_contains($draft['html'], '/assets/email/xmas2026/'), "$id uses the Christmas paintings");
     $ok(substr_count($draft['html'], 'width="120" height="120"') === 6, "$id has six equal squares");
     $ok(str_contains($draft['html'], 'href="https://worldwatercolormasters.art"') && str_contains($draft['html'], 'Go to the sale'), "$id ends with a sale button to the homepage");
@@ -54,6 +58,14 @@ foreach ($templates as $id) {
     $ok(!str_contains(strtolower($draft['text'] . $draft['html']), 'new york'), "$id does not name New York");
     $ok(!str_contains(strtolower($draft['text'] . $draft['subject']), 'black friday'), "$id is not a Black Friday letter");
 }
+
+$sent = \Wwm\Services\EmailTemplateRenderer::render('xmas2026_announce', [
+    'name' => 'Anna',
+    'cover_url' => '',
+    'course_title' => 'Elke Memmler',
+]);
+$ok(is_string($sent['html']) && str_contains($sent['html'], '/assets/email/xmas2026/banner.jpg'), 'sent letter keeps the Christmas banner');
+$ok(is_string($sent['html']) && str_contains($sent['html'], '/assets/email/xmas2026/garland.jpg'), 'sent letter keeps the ornament garland');
 
 $pdo = wwm_pdo();
 $row = EmailAutomation::findBySlug($pdo, 'christmas-2026');
