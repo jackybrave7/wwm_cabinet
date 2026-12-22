@@ -11,6 +11,12 @@ final class CbrUsdRubRates
     /** @var array<string, float> Y-m-d => RUB per USD */
     private static array $memory = [];
 
+    /** @var array<string, true> Dates already tried in this request. */
+    private static array $misses = [];
+
+    /** After the rate site fails to answer, the rest of the request uses the fallback. */
+    private static bool $remoteDown = false;
+
     /**
      * @param list<array<string, mixed>> $payments
      */
@@ -19,6 +25,12 @@ final class CbrUsdRubRates
         $dates = [];
         foreach ($payments as $pay) {
             if (self::positiveFloat($pay['amount_original'] ?? null) !== null) {
+                continue;
+            }
+            if (self::positiveFloat($pay['fx_rate'] ?? null) !== null) {
+                continue;
+            }
+            if (self::positiveFloat($pay['amount'] ?? null) === null) {
                 continue;
             }
             $date = self::paymentDateKey($pay);
@@ -68,8 +80,14 @@ final class CbrUsdRubRates
             return self::$memory[$ymd];
         }
 
+        if (self::$remoteDown || isset(self::$misses[$ymd])) {
+            return null;
+        }
+
         $rate = self::fetchArchiveRate($ymd);
         if ($rate === null) {
+            self::$misses[$ymd] = true;
+
             return null;
         }
 
@@ -137,21 +155,33 @@ final class CbrUsdRubRates
             $ch = curl_init($url);
             curl_setopt_array($ch, [
                 CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_TIMEOUT => 8,
+                CURLOPT_CONNECTTIMEOUT => 2,
+                CURLOPT_TIMEOUT => 2,
                 CURLOPT_FOLLOWLOCATION => true,
             ]);
             $body = curl_exec($ch);
             $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $errno = curl_errno($ch);
             curl_close($ch);
             if (is_string($body) && $body !== '' && $code >= 200 && $code < 300) {
                 return $body;
             }
+            if ($errno !== 0 || $code === 0) {
+                self::$remoteDown = true;
+            }
+
+            return null;
         }
 
-        $ctx = stream_context_create(['http' => ['timeout' => 8]]);
+        $ctx = stream_context_create(['http' => ['timeout' => 2]]);
         $body = @file_get_contents($url, false, $ctx);
+        if (!is_string($body) || $body === '') {
+            self::$remoteDown = true;
 
-        return is_string($body) && $body !== '' ? $body : null;
+            return null;
+        }
+
+        return $body;
     }
 
     /** @return array<string, float> */
